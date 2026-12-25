@@ -1,0 +1,81 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Service {
+  id           Int           @id @default(autoincrement())
+  slug         String        @unique
+  name         String
+  category     String
+  visits       String
+  description  String
+  what         String[]
+  why          String[]
+  who          String
+  steps        Json // { title, text }[]
+  before       String[]
+  after        String[]
+  faq          Json // { question, answer }[]
+  sortOrder    Int
+  doctors      Doctor[]
+  appointments Appointment[]
+}
+
+model Doctor {
+  id             Int            @id @default(autoincrement())
+  slug           String         @unique
+  name           String
+  specialty      String
+  about          String
+  sortOrder      Int
+  services       Service[]
+  availabilities Availability[]
+  appointments   Appointment[]
+}
+
+/// A weekly time at which a dentist can be booked, in clinic time.
+model Availability {
+  id       Int    @id @default(autoincrement())
+  doctorId Int
+  weekday  Int // 0 is Sunday
+  time     String @db.VarChar(5) // HH:MM
+  doctor   Doctor @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+
+  @@unique([doctorId, weekday, time])
+}
+
+model Appointment {
+  id          Int      @id @default(autoincrement())
+  reference   String   @unique
+  doctorId    Int
+  serviceId   Int?
+  date        DateTime @db.Date // clinic date
+  time        String   @db.VarChar(5) // HH:MM, clinic time
+  patientName String
+  phone       String
+  notes       String?
+  createdAt   DateTime @default(now())
+  doctor      Doctor   @relation(fields: [doctorId], references: [id], onDelete: Restrict)
+  service     Service? @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+
+  /// Stops two people from booking the same dentist at the same time.
+  @@unique([doctorId, date, time])
+  @@index([date])
+  @@index([serviceId])
+}
+
+model Post {
+  id          Int      @id @default(autoincrement())
+  slug        String   @unique
+  title       String
+  excerpt     String
+  publishedAt DateTime @db.Date
+  body        String[]
+
+  @@index([publishedAt])
+}

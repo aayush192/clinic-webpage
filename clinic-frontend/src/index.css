@@ -1,0 +1,96 @@
+@import 'tailwindcss';
+
+@theme {
+  /* Colours follow the clinic's sign: navy, teal and orange. */
+  --color-ink: #16203a;
+  --color-ink-deep: #0f1730;
+  --color-muted: #566074;
+  --color-soft: #bcc5c8;
+  --color-teal: #7fcad4;
+  --color-teal-mid: #55b0bd;
+  --color-teal-dark: #1f7480;
+  --color-orange: #f0913a;
+  --color-pale: #ecf6f7;
+  --color-pale-line: #cbdfe3;
+  --color-line: #dbe4e8;
+  --color-danger: #a8221b;
+  --font-sans: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: 'Playfair Display', Georgia, serif;
+}
+
+@layer base {
+  /* Keeps focused fields and headings clear of the sticky header. */
+  html {
+    scroll-padding-top: 128px;
+  }
+
+  body {
+    @apply bg-white font-sans text-base leading-relaxed text-ink;
+  }
+
+  h1,
+  h2 {
+    @apply font-serif leading-[1.15] text-balance;
+  }
+
+  h1 {
+    font-size: clamp(36px, 5vw, 56px);
+  }
+
+  h2 {
+    font-size: clamp(30px, 3.8vw, 46px);
+  }
+
+  h3 {
+    @apply text-[19px] leading-snug font-semibold;
+  }
+
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-teal-dark);
+    outline-offset: 3px;
+  }
+
+  /* The dark teal is hard to see on navy. Pale boxes inside a navy band stay as above. */
+  :is(.bg-ink, .bg-ink-deep) :focus-visible:not(.bg-pale *) {
+    outline-color: var(--color-teal-mid);
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-12.5 items-center justify-center border border-teal bg-teal px-7 py-2.5 text-[15px] font-semibold text-ink transition-colors hover:bg-teal-mid disabled:opacity-60;
+  }
+
+  .btn-ghost {
+    @apply inline-flex min-h-12.5 items-center justify-center border border-current px-7 py-2.5 text-[15px] font-semibold transition-colors hover:bg-teal/25;
+  }
+
+  .text-link {
+    @apply inline-flex min-h-11 items-center underline underline-offset-4;
+  }
+
+  .field {
+    @apply min-h-12.5 w-full border border-[#8f999d] bg-white px-3.5 py-2.5 font-normal text-ink aria-invalid:border-danger;
+  }
+
+  .band {
+    padding-block: clamp(56px, 8vw, 112px);
+  }
+
+  .hero-heading {
+    font-size: clamp(42px, 7vw, 88px);
+    line-height: 1.05;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
